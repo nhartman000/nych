@@ -7,10 +7,10 @@ it.
 
 This axis is orthogonal to nych.types.Modality. Modality answers "which
 sense produced this" (VE/VI/AE/AI/KE/KI/SME/TAS/MEN/IMG/REM), already mapped
-to the 👀/👁️/👂/💪/👃/👅/🧠/🗯️/💭 symbol set in nych.invariant. EpistemicStatus
+to the 👀/👁️/👂👂/👂/🙌/🫶/👃/👅/🧠🗯/🧠💭 symbol set in nych.invariant. EpistemicStatus
 answers a different question -- "what is this proposition licensed to do
 downstream" (OBS/MODEL/INTENT/ACT) -- and is deliberately word-only: three of
-those same emoji (👀, 🗯️, 💪) already carry a different canonical meaning on
+those same emoji (👀, 🧠🗯, 🙌) already carry a different canonical meaning on
 the Modality axis, so reusing them here would silently collapse two distinct
 axes into one symbol space. See ANTI_PROMOTION_INVARIANTS below for the rules
 that keep the two axes from being conflated even informally.

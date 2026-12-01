@@ -71,7 +71,7 @@ class SessionInvariantTests(unittest.TestCase):
 
     def test_operator_glyph_without_variation_selector_still_caught(self):
         with self.assertRaises(InvariantViolation):
-            self.store.pin("whirlygig", "\U0001F5EF")  # 🗯 without U+FE0F
+            self.store.pin("whirlygig", "\U0001F441")  # 👁 without U+FE0F
 
     def test_as_dict_snapshot_does_not_leak_into_store(self):
         self.store.pin("pattern", "gestalt.ptrn")

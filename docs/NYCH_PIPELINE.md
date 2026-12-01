@@ -2,6 +2,25 @@
 
 **American Milestone Inc. | Nicholas Hartman | Current synthesis: August 2026**
 
+## Canonical Modality Operators (approved 2026-12-01)
+
+The owner approved one homogeneous operator set on 2026-12-01 ("approved invariants must be homogeneous throughout"). It supersedes the operator symbols written in `nych protocol2026.txt` (which is kept unchanged as the original text) and is shared with T.O.T.E-loops and the Nych-knowledge-graph modality registry.
+
+| Channel | Symbol | `Modality` |
+|---|---|---|
+| internal kinesthetic | 🫶 | KI |
+| external kinesthetic | 🙌 | KE |
+| external visual | 👀 | VE |
+| internal visual | 👁️ | VI |
+| internal auditory | 👂 | AI |
+| external auditory | 👂👂 | AE |
+| memory / remember | 🧠💭 | REM |
+| imagine | 🧠🗯 | IMG |
+| smell | 👃 | SME |
+| taste | 👅 | TAS |
+
+Operators are parsed longest match first (`👂👂` before `👂`, `🧠💭`/`🧠🗯` as single operators). Bare 🧠 is not an operator; `Modality.MEN` is kept as an enum name but has no canonical symbol. The four T.O.T.E roles use the same glyphs: observe 👀, internal model 👁️, operative intent 🧠🗯, execute 🙌.
+
 ## 1. Objective
 
 Build one cohesive NYCH pipeline with explicit typed boundaries. Do not duplicate the same concept across multiple modules under different names. The implementation must accept either language or sensor input, normalize both into a shared NYCH packet/state model, constrain the action/state space, run admissible reasoning/execution, validate the result, and emit canonical evidence.
