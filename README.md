@@ -235,7 +235,7 @@ to the LLM, with these rules attached:
   id string as a disambiguation clue (`nych.skeleton`, `nych skeleton WORD`
   — doubling is judged on the original spelling, so "Re-ran" → `rrn` but
   "pattern" → `ptrn`);
-- the four modality operators (👀 👁️🧠 🗯️ 💪) are **permanently
+- the four modality operators (👀 👁️ 🧠🗯 🙌) are **permanently
   invariant** in both directions: an operator is never remapped, and no
   other word may be given an operator's glyph (with or without the emoji
   variation selector) — enforced on `pin` and on loading a saved pin file;
