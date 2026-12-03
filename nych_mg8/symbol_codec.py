@@ -26,10 +26,11 @@ FIXED:
      in that list is treated as a proper-noun candidate. This is still a
      heuristic, not real NER -- documented as such, same honesty standard as
      the rest of this file.
-  5. Modality operators are reconciled to the frozen NYCH classes:
-     observe=👀, model/imagine/remember=👁️🧠, intention=🗯️, execute=💪.
-     Detailed sensory names remain event metadata; they do not invent new
-     operator glyphs.
+  5. Modality operators follow the canonical set approved 2026-12-01
+     (mirrors nych.invariant): 🫶 KI, 🙌 KE, 👀 VE, 👁️ VI, 👂 AI, 👂👂 AE,
+     🧠💭 REM, 🧠🗯 IMG, 👃 SME, 👅 TAS. The four T.O.T.E roles use the same
+     glyphs: observe 👀, internal model 👁️, operative intent 🧠🗯, execute 🙌.
+     This supersedes the September symbols (👁️🧠, 🗯️, 💪).
   6. .gst/.g8son/.qson extension conflicts -- see formats.py. This module
      never writes those three extensions; it uses EXT_NYCH_GLOBALS for the
      modality/lexicon file, matching the rename in formats.py.
@@ -48,20 +49,20 @@ from . import formats
 class ModalityEvent:
     SYMBOLS = {
         "visual_external": "👀",
-        "auditory_external": "👀",
-        "olfactory_external": "👀",
-        "gustatory_external": "👀",
-        "visual_internal": "👁️🧠",
-        "auditory_internal": "👁️🧠",
-        "olfactory_internal": "👁️🧠",
-        "gustatory_internal": "👁️🧠",
-        "mental_imagine": "👁️🧠",
-        "mental_remember": "👁️🧠",
-        "mental_model": "👁️🧠",
-        "intention": "🗯️",
-        "kinesthetic_external": "💪",
-        "kinesthetic_internal": "💪",
-        "execute": "💪",
+        "auditory_external": "👂👂",
+        "olfactory_external": "👃",
+        "gustatory_external": "👅",
+        "visual_internal": "👁️",
+        "auditory_internal": "👂",
+        "olfactory_internal": "👃",
+        "gustatory_internal": "👅",
+        "mental_imagine": "🧠🗯",
+        "mental_remember": "🧠💭",
+        "mental_model": "👁️",
+        "intention": "🧠🗯",
+        "kinesthetic_external": "🙌",
+        "kinesthetic_internal": "🫶",
+        "execute": "🙌",
     }
 
     def __init__(self, modality, content):
