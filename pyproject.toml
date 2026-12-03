@@ -19,10 +19,11 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["nych", "nych.*"]
+include = ["nych", "nych.*", "nych_mg8", "nych_mg8.*"]
 
 [tool.setuptools.package-data]
 nych = ["data/*.json", "data/*.gz", "data/*.txt"]
 
 [project.scripts]
 nych = "nych.cli:main"
+nych-mg8 = "nych_mg8.cli:main"

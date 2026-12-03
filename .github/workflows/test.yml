@@ -23,6 +23,8 @@ jobs:
         run: python -m pytest tests/test_benchmark.py tests/test_pipeline.py tests/test_schemas.py tests/test_types.py
       - name: Smoke-test CLI inspection
         run: nych inspect
+      - name: Smoke-test MG8 execution
+        run: nych-mg8 demo-gate --output-dir "$RUNNER_TEMP/nych-mg8-demo"
 
   clean-wheel-install:
     runs-on: ubuntu-latest
