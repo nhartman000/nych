@@ -133,6 +133,20 @@ def _loop_lexical_forms(conn: sqlite3.Connection, loop_id: str) -> list[str]:
     return [r[0] for r in rows]
 
 
+def _loop_steps(conn: sqlite3.Connection, loop_id: str) -> list[dict]:
+    """The loop's TEST / OPERATE / EXIT steps in order; [] when the database
+    has no tote_steps table (older builds, the minimal test fixture)."""
+    try:
+        rows = conn.execute(
+            "SELECT step_index, phase, operator_id, plain_text, nych_text "
+            "FROM tote_steps WHERE loop_id = ? ORDER BY step_index",
+            (loop_id,),
+        ).fetchall()
+    except sqlite3.Error:
+        return []
+    return [dict(r) for r in rows]
+
+
 def _fallback(roles: dict, reason: str) -> dict:
     return {
         "matched": False,
@@ -203,6 +217,7 @@ def lookup_loop(roles: dict, db_path: str | Path,
         _, row, method, hits, lexical = best
         loop = dict(row)
         loop["gestalts"] = lexical
+        loop["steps"] = _loop_steps(conn, row["loop_id"])
         return {
             "matched": True,
             "match_method": method,

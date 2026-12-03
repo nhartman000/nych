@@ -34,6 +34,9 @@ Build one cohesive NYCH pipeline with explicit typed boundaries. Do not duplicat
 5. **SYMBOLIZATION**: select deterministic semantic anchor from a versioned symbol table/model; produce consonant skeleton for lexical payload where applicable.
 6. **CONTEXT BUILD**: construct Domain + Subject + Intent + Competency + available objects/tools + prior/current internal/external state.
 7. **DOMAIN EXPANSION**: Domain -> Discipline -> Function -> Technique -> TOTE candidate loops.
+   - With `PipelineConfig(d4_vocabulary_path=...)` the domain comes from the D4 tagger (`nych.d4_domain`) over the compiled D4 vocabulary, and with `tote_db_path=...` the candidate loop comes from the T.O.T.E-loops database (`nych.tote_lookup`). Both files are caller-supplied; neither is bundled.
+   - Without `d4_vocabulary_path` the stage runs on the built-in 8-domain placeholder list and generated placeholder loops. Either way the packet records which was used, under `metadata_refs["domain_expansion"]`.
+   - Status: connected and unit-tested on fixtures; accuracy on real text is not measured.
 8. **INVERSE TRANSFORM / CONSTRAINT MASK**: reject candidates outside domain, capability, competency, physical/state constraints, policy, or declared admissibility rules.
 9. **CANDIDATE SELECTION**: deterministic selector where possible; probabilistic model may rank/propose only within the admissible boundary.
 10. **TOTE EXECUTION**: Test -> Operate -> Test -> Exit with bounded steps and fail-closed behavior.

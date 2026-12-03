@@ -29,6 +29,7 @@ Pipeline stages:
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, List, Optional
 
@@ -101,6 +102,13 @@ class PipelineConfig:
     enable_memory_persistence: bool = True
     enable_mgate: bool = True
     congruence_loop_interval: int = 5
+    # Stage 7 data, both caller-supplied (nothing is bundled or probed for):
+    # the compiled D4 vocabulary ("nych-d4-vocabulary/1" TSV, see
+    # nych.d4_domain) and the T.O.T.E-loops SQLite database (see
+    # nych.tote_lookup). With d4_vocabulary_path unset, stage 7 runs on the
+    # built-in 8-domain placeholder list, and says so in the packet.
+    d4_vocabulary_path: str | None = None
+    tote_db_path: str | None = None
 
 
 def run_pipeline(
@@ -212,7 +220,26 @@ def run_pipeline(
     metrics["context_time"] = time.time() - start_time - sum(metrics.values())
     
     # Stage 7: DOMAIN EXPANSION
-    expansion = _domain_stage(packet, context, state)
+    text = normalized.text if hasattr(normalized, "text") else ""
+    if config.d4_vocabulary_path:
+        context, expansion, domain_record = _d4_domain_stage(
+            context, text, config.d4_vocabulary_path, config.tote_db_path
+        )
+    else:
+        expansion = _domain_stage(packet, context, state)
+        domain_record = {
+            "domain_source": "placeholder-8-domains",
+            "tote_source": "placeholder",
+        }
+    packet = packet.__class__(
+        packet_id=packet.packet_id,
+        version=packet.version,
+        source_type=packet.source_type,
+        symbols=packet.symbols,
+        operators=packet.operators,
+        numeric_values=packet.numeric_values,
+        metadata_refs={**packet.metadata_refs, "domain_expansion": domain_record},
+    )
     metrics["domain_time"] = time.time() - start_time - sum(metrics.values())
     
     # Stage 8: INVERSE TRANSFORM / CONSTRAINT MASK
@@ -431,6 +458,76 @@ def _context_stage(packet: NychPacket, state: NychState, identity: Any, invarian
 def _domain_stage(packet: NychPacket, context: NychContext, state: NychState) -> Any:
     from nych.domain import expand_domain
     return expand_domain(packet, context, state)
+
+
+_D4_TAGGERS: dict[str, Any] = {}
+
+
+def _d4_tagger(path: str) -> Any:
+    """One tagger per vocabulary file per process (loading takes about a second)."""
+    from nych.d4_domain import load_tagger
+    key = str(Path(path).resolve())
+    if key not in _D4_TAGGERS:
+        _D4_TAGGERS[key] = load_tagger(path)
+    return _D4_TAGGERS[key]
+
+
+def _d4_domain_stage(
+    context: NychContext, text: str, vocabulary_path: str, tote_db_path: str | None,
+) -> tuple[NychContext, Any, dict[str, Any]]:
+    """Stage 7 on real data: D4 tagger for the domain, T.O.T.E-loops lookup for the loop.
+
+    A missing or malformed vocabulary raises DomainExpansionError: a caller
+    who asked for D4 never silently gets the placeholder list. The TOTE
+    lookup keeps its own disclosed fallback (no database, no match)."""
+    from nych.domain import expand_domain_d4
+    from nych.state_roles import tag_roles
+    from nych.tote_lookup import lookup_loop
+
+    try:
+        tagger = _d4_tagger(vocabulary_path)
+    except (OSError, ValueError) as exc:
+        raise DomainExpansionError(f"D4 vocabulary unusable: {exc}") from exc
+    d4 = tagger.tag(text)
+    path = d4["path"]
+    context = context.__class__(
+        domain=d4["domains"][0],
+        subject=context.subject,
+        intent=context.intent,
+        competency=context.competency,
+        modality=context.modality,
+        perspective=context.perspective,
+        tense=context.tense,
+        tools=[],
+        constraints=context.constraints,
+        subdomains=[row["domain"] for level in path[1:] for row in level],
+        specialties=[],
+    )
+    tote_match = None
+    if tote_db_path:
+        # The D4 domain ids (naics:..) have no mapping to T.O.T.E-loops
+        # domains yet, so the lookup is not constrained by domain.
+        tote_match = lookup_loop(tag_roles(text), tote_db_path)
+    expansion = expand_domain_d4(context, d4, tote_match)
+    record = {
+        "domain_source": d4["tagger"],
+        "vocabulary_sha256": d4["vocabulary_sha256"],
+        "interpretations": d4["interpretations"],
+        "resolved": d4["resolved"],
+        "tied_domains": d4["domains"],
+        "path": path,
+        "occupations": d4["occupations"],
+        "tiers": d4["tiers"],
+        "matched_terms": [m["term"] for m in d4["matches"]],
+        "tote_source": (
+            "not-configured" if tote_match is None
+            else "tote_lookup" if tote_match.get("matched") else "placeholder"
+        ),
+        "tote_loop": tote_match["loop"]["loop_id"] if tote_match and tote_match.get("matched") else None,
+        "tote_match_method": tote_match.get("match_method") if tote_match else None,
+        "tote_fallback_reason": tote_match.get("reason") if tote_match else None,
+    }
+    return context, expansion, record
 
 
 def _generate_candidates(expansion: Any) -> list[Any]:

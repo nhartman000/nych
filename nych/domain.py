@@ -329,10 +329,85 @@ def _generate_tote_candidates(
             "max_iterations": 10,
             "admissibility_score": 1.0 - (i * 0.1),  # Deterministic scoring
             "competency_match": competency,
+            "source": "placeholder",
         }
         candidates.append(candidate)
     
     return candidates
+
+
+def expand_domain_d4(
+    context: NychContext,
+    d4: dict[str, Any],
+    tote_match: dict[str, Any] | None = None,
+) -> DomainExpansion:
+    """
+    Domain expansion from real data instead of the hard-coded ontology.
+
+    `d4` is a nych.d4_domain.D4Tagger.tag() result and `tote_match` a
+    nych.tote_lookup.lookup_loop() result (or None when no TOTE database was
+    configured). Nothing is invented to fill a gap:
+
+    - domain     the D4 domain already written to `context.domain`;
+    - discipline the deepest D4 node on the tagged path, or "unresolved";
+    - function   the context intent (D4 carries no function list);
+    - technique  the matched TOTE loop id, or "unresolved";
+    - tools, instruments, specialties: empty (D4 carries no tool catalog);
+    - subdomains the D4 path below the sector, every tie kept.
+
+    TOTE candidates: the matched loop from the T.O.T.E-loops database when
+    there is one ("source": "tote_lookup"). Otherwise the generated
+    placeholder candidates, marked "source": "placeholder", so the later
+    stages still have something to run; they are not real loops.
+    """
+    domain = context.domain
+    path = d4.get("path") or []
+    below = [row["domain"] for level in path[1:] for row in level]
+    discipline = path[-1][0]["domain"] if len(path) > 1 else "unresolved"
+    function = context.intent
+    if tote_match and tote_match.get("matched"):
+        loop = tote_match["loop"]
+        technique = loop["loop_id"]
+        steps = loop.get("steps", [])
+        operate = next((s["plain_text"] for s in steps if s["phase"] == "OPERATE"), "")
+        tote_candidates = [{
+            "tote_id": loop["loop_id"],
+            "domain": domain,
+            "discipline": discipline,
+            "function": function,
+            "technique": technique,
+            "test_condition": loop["initial_test"],
+            "operate_action": operate,
+            "exit_condition": loop["exit_predicate"],
+            "object_actor_action": loop["name"],
+            "max_iterations": loop["max_iterations"],
+            "admissibility_score": 1.0,
+            "competency_match": context.competency,
+            "source": "tote_lookup",
+            "tote_domain": loop["domain"],
+            "objective": loop["objective"],
+            "epistemic_status": loop["epistemic_status"],
+            "match_method": tote_match["match_method"],
+            "matched_words": tote_match["matched_words"],
+            "steps": steps,
+        }]
+    else:
+        technique = "unresolved"
+        tote_candidates = _generate_tote_candidates(
+            domain, discipline, function, technique, context.competency
+        )
+    return DomainExpansion(
+        domain=domain,
+        discipline=discipline,
+        function=function,
+        technique=technique,
+        tote_candidates=tote_candidates,
+        expansion_path=[domain, discipline, function, technique],
+        dotm_tools=[],
+        dotm_instruments=[],
+        specialties=[],
+        subdomains=below,
+    )
 
 
 def get_domain_ontology() -> dict[str, dict[str, Any]]:
